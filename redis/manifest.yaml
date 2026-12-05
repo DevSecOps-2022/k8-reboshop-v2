@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-headless
+  namespace: roboshop
+  labels:
+    project: roboshop
+    component: redis
+    test: statefulset
+spec:
+  ports:
+  - protocol: TCP
+    port: 6379 # service port for Redis
+    targetPort: 6379 # Redis container port
+  clusterIP: None # Headless service for StatefulSet
+  selector:
+    project: roboshop
+    component: redis
+    test: statefulset
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: roboshop
+  labels:
+    project: roboshop
+    component: redis
+    test: statefulset
+spec:
+  ports:
+  - protocol: TCP
+    port: 6379 # service port for Redis
+    targetPort: 6379 # Redis container port
+  selector:
+    project: roboshop
+    component: redis
+    test: statefulset
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: roboshop
+spec:
+  selector:
+    matchLabels:
+      project: roboshop
+      component: redis
+      test: statefulset
+  serviceName: "redis-headless"
+  replicas: 1 
+  template:
+    metadata:
+      labels:
+        project: roboshop
+        component: redis
+        test: statefulset
+    spec:
+      containers:
+      - name: redis
+        image: redis:7
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+  #PVC
+  volumeClaimTemplates:
+  - metadata:
+      name: redis-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: "roboshop-ebs"
+      resources:
+        requests:
+          storage: 1Gi
