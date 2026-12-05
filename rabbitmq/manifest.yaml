@@ -5,7 +5,7 @@ metadata:
   namespace: roboshop
   labels:
     project: roboshop
-    environment: dev
+    component: rabbitmq
     test: statefulset
 spec:
   ports:
@@ -15,7 +15,7 @@ spec:
   clusterIP: None # Headless service for StatefulSet
   selector:
     project: roboshop
-    environment: dev
+    component: rabbitmq
     test: statefulset
 ---
 apiVersion: v1
@@ -25,7 +25,7 @@ metadata:
   namespace: roboshop
   labels:
     project: roboshop
-    environment: dev
+    component: rabbitmq
     test: statefulset
 spec:
   ports:
@@ -34,7 +34,7 @@ spec:
     targetPort: 5672 # RabbitMQ container port
   selector:
     project: roboshop
-    environment: dev
+    component: rabbitmq
     test: statefulset
 ---
 apiVersion: apps/v1
@@ -46,7 +46,7 @@ spec:
   selector:
     matchLabels:
       project: roboshop
-      environment: dev
+      component: rabbitmq
       test: statefulset
   serviceName: "rabbitmq-headless"
   replicas: 1 
@@ -54,7 +54,7 @@ spec:
     metadata:
       labels:
         project: roboshop
-        environment: dev
+        component: rabbitmq
         test: statefulset
     spec:
       containers:

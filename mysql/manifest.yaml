@@ -13,7 +13,7 @@ metadata:
   namespace: roboshop
   labels:
     project: roboshop
-    environment: dev
+    component: mysql
     test: statefulset
 spec:
   ports:
@@ -23,7 +23,7 @@ spec:
   clusterIP: None # Headless service for StatefulSet
   selector:
     project: roboshop
-    environment: dev
+    component: mysql
     test: statefulset
 ---
 apiVersion: v1
@@ -33,7 +33,7 @@ metadata:
   namespace: roboshop
   labels:
     project: roboshop
-    environment: dev
+    component: mysql
     test: statefulset
 spec:
   ports:
@@ -42,7 +42,7 @@ spec:
     targetPort: 3306 # MySQL container port
   selector:
     project: roboshop
-    environment: dev
+    component: mysql
     test: statefulset
 ---
 apiVersion: apps/v1
@@ -54,7 +54,7 @@ spec:
   selector:
     matchLabels:
       project: roboshop
-      environment: dev
+      component: mysql
       test: statefulset
   serviceName: "mysql-headless"
   replicas: 1 
@@ -62,13 +62,13 @@ spec:
     metadata:
       labels:
         project: roboshop
-        environment: dev
+        component: mysql
         test: statefulset
     spec:
       containers:
       - name: mysql
         image: hanumanth897/mysql:4.0.0
-        args: ["--mysql-native-password=ON"]
+        
         envFrom:
         - configMapRef:
             name: mysql
